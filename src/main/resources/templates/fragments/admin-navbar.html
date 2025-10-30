@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<div th:fragment="admin-navbar">
+    <style>
+        .admin-navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.5rem 0; /* reduced padding */
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+        }
+        
+        .admin-navbar .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+            font-size: 1.2rem; /* smaller font */
+        }
+        
+        .admin-navbar .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            margin: 0 6px;
+            padding: 6px 10px !important;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-navbar .nav-link i {
+            font-size: 1rem;
+        }
+        
+        .admin-user-info {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+        }
+        
+        .admin-user-avatar {
+            width: 28px;
+            height: 28px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .btn-admin-logout {
+            background-color: #e74c3c;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin-left: 6px;
+        }
+        
+        .btn-admin-logout i {
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 991px) {
+            .admin-navbar .navbar-nav {
+                margin-top: 0.5rem;
+            }
+            
+            .admin-navbar .nav-link {
+                margin: 2px 0;
+                font-size: 0.9rem;
+                padding: 5px 8px !important;
+            }
+
+            .admin-user-info {
+                margin: 8px 0;
+                justify-content: center;
+                font-size: 0.9rem;
+            }
+
+            .btn-admin-logout {
+                font-size: 0.9rem;
+                padding: 5px 8px;
+            }
+        }
+    </style>
+
+    <!-- Admin Navbar -->
+    <nav class="navbar navbar-expand-lg admin-navbar">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-hospital-alt me-2"></i>MediCare+ Admin
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="adminNavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/patients">
+                            <i class="fas fa-users me-1"></i>Patients
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/doctors">
+                            <i class="fas fa-user-md me-1"></i>Doctors
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/appointments">
+                            <i class="fas fa-calendar-check me-1"></i>Appointments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/records">
+                            <i class="fas fa-file-medical me-1"></i>Records
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <div class="admin-user-info me-2">
+                        <div class="admin-user-avatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <span th:text="${#authentication.name}">Admin</span>
+                    </div>
+                    <form action="/logout" method="post">
+                        <button type="submit" class="btn btn-admin-logout">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+</html>

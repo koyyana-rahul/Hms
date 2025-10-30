@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appointments | MediCare+</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+      padding-top: 80px;
+    }
+
+    .main-content {
+      padding: 2rem 0;
+    }
+
+    .page-header {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #8b5cf6;
+    }
+
+    .page-title {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-title i {
+      color: #8b5cf6;
+    }
+
+    .form-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      background: #fafafa;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+      background: white;
+    }
+
+    .btn-schedule {
+      background: #8b5cf6;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-schedule:hover {
+      background: #7c3aed;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+      color: white;
+    }
+
+    .appointments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .appointment-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease;
+      border: 1px solid #f1f5f9;
+      position: relative;
+    }
+
+    .appointment-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .appointment-header {
+      display: flex;
+      justify-content: between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .appointment-id {
+      background: #8b5cf6;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .appointment-time {
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .patient-info, .doctor-info {
+      margin-bottom: 1rem;
+    }
+
+    .info-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .patient-info .info-value {
+      color: #3b82f6;
+    }
+
+    .doctor-info .info-value {
+      color: #10b981;
+    }
+
+    .btn-delete {
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-delete:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+      color: white;
+    }
+
+    /* Searchable Dropdown Styles */
+    .searchable-dropdown {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      background: #fafafa;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+      background: white;
+      outline: none;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 2px solid #e5e7eb;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+    }
+
+    .dropdown-list.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background-color 0.2s ease;
+    }
+
+    .dropdown-item:hover {
+      background-color: #f8fafc;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item.selected {
+      background-color: #8b5cf6;
+      color: white;
+    }
+
+    .no-results {
+      padding: 12px 16px;
+      color: #64748b;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #64748b;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 1rem 0;
+      }
+      
+      .page-header,
+      .form-card {
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .appointments-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Admin Navbar -->
+  <div th:replace="~{fragments/admin-navbar :: admin-navbar}" sec:authorize="hasAuthority('ROLE_ADMIN')"></div>
+  <!-- Regular Navbar for non-admin users -->
+  <div th:replace="~{fragments/navbar :: navbar}" sec:authorize="!hasAuthority('ROLE_ADMIN')"></div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="container">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1 class="page-title">
+          <i class="fas fa-calendar-check"></i>
+          Appointment Management
+        </h1>
+      </div>
+
+      <!-- Schedule Appointment Form -->
+      <div class="form-card">
+        <h3 class="mb-4" style="color: #374151; font-weight: 600;">Schedule New Appointment</h3>
+        <form th:action="@{/appointments}" method="post" th:object="${appointment}">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Select Patient</label>
+              <div class="searchable-dropdown">
+                <input type="text" class="search-input" id="patientSearch" placeholder="Search for a patient..." autocomplete="off">
+                <input type="hidden" th:field="*{patient.id}" id="selectedPatientId" required>
+                <div class="dropdown-list" id="patientDropdown">
+                  <div th:each="patient : ${patients}" 
+                       class="dropdown-item" 
+                       th:data-id="${patient.id}" 
+                       th:data-name="${patient.name}"
+                       th:text="${patient.name}"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Select Doctor</label>
+              <div class="searchable-dropdown">
+                <input type="text" class="search-input" id="doctorSearch" placeholder="Search for a doctor..." autocomplete="off">
+                <input type="hidden" th:field="*{doctor.id}" id="selectedDoctorId" required>
+                <div class="dropdown-list" id="doctorDropdown">
+                  <div th:each="doctor : ${doctors}" 
+                       class="dropdown-item" 
+                       th:data-id="${doctor.id}" 
+                       th:data-name="${doctor.name}"
+                       th:data-specialization="${doctor.specialization}"
+                       th:text="${doctor.name + ' - ' + doctor.specialization}"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Appointment Date & Time</label>
+              <input type="datetime-local" class="form-control" th:field="*{appointmentTime}" required>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn-schedule">
+                <i class="fas fa-plus"></i>
+                Schedule Appointment
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Appointments Grid -->
+      <div th:if="${not #lists.isEmpty(appointments)}" class="appointments-grid">
+        <div th:each="app : ${appointments}" class="appointment-card">
+          <div class="appointment-header">
+            <div class="appointment-id">ID: <span th:text="${app.id}">001</span></div>
+          </div>
+          
+          <div class="appointment-time">
+            <i class="fas fa-clock"></i>
+            <span th:text="${#temporals.format(app.appointmentTime, 'MMM dd, yyyy - HH:mm')}">Dec 15, 2023 - 14:30</span>
+          </div>
+
+          <div class="patient-info">
+            <div class="info-label">Patient</div>
+            <div class="info-value" th:text="${app.patient.name}">John Doe</div>
+          </div>
+
+          <div class="doctor-info">
+            <div class="info-label">Doctor</div>
+            <div class="info-value" th:text="${app.doctor.name}">Dr. Smith</div>
+          </div>
+
+          <a th:href="@{'/appointments/delete/' + ${app.id}}" class="btn-delete">
+            <i class="fas fa-trash"></i>
+            Cancel Appointment
+          </a>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div th:if="${#lists.isEmpty(appointments)}" class="empty-state">
+        <i class="fas fa-calendar-times"></i>
+        <h4>No Appointments Scheduled</h4>
+        <p>Start by scheduling your first appointment using the form above.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Searchable Dropdown Functionality
+    class SearchableDropdown {
+      constructor(searchInputId, dropdownId, hiddenInputId) {
+        this.searchInput = document.getElementById(searchInputId);
+        this.dropdown = document.getElementById(dropdownId);
+        this.hiddenInput = document.getElementById(hiddenInputId);
+        this.items = Array.from(this.dropdown.querySelectorAll('.dropdown-item'));
+        this.originalItems = [...this.items];
+        
+        this.init();
+      }
+      
+      init() {
+        // Show dropdown on focus
+        this.searchInput.addEventListener('focus', () => {
+          this.showDropdown();
+        });
+        
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.searchable-dropdown')) {
+            this.hideDropdown();
+          }
+        });
+        
+        // Filter items on input
+        this.searchInput.addEventListener('input', (e) => {
+          this.filterItems(e.target.value);
+        });
+        
+        // Handle item selection
+        this.dropdown.addEventListener('click', (e) => {
+          if (e.target.classList.contains('dropdown-item')) {
+            this.selectItem(e.target);
+          }
+        });
+        
+        // Handle keyboard navigation
+        this.searchInput.addEventListener('keydown', (e) => {
+          this.handleKeyboard(e);
+        });
+      }
+      
+      showDropdown() {
+        this.dropdown.classList.add('show');
+        this.filterItems(this.searchInput.value);
+      }
+      
+      hideDropdown() {
+        this.dropdown.classList.remove('show');
+      }
+      
+      filterItems(searchTerm) {
+        const term = searchTerm.toLowerCase().trim();
+        let hasVisibleItems = false;
+        
+        this.originalItems.forEach(item => {
+          const name = item.dataset.name?.toLowerCase() || '';
+          const specialization = item.dataset.specialization?.toLowerCase() || '';
+          const text = item.textContent.toLowerCase();
+          
+          const matches = name.includes(term) || 
+                         specialization.includes(term) || 
+                         text.includes(term);
+          
+          if (matches || term === '') {
+            item.style.display = 'block';
+            hasVisibleItems = true;
+          } else {
+            item.style.display = 'none';
+          }
+        });
+        
+        // Show "No results" message if no items match
+        let noResultsDiv = this.dropdown.querySelector('.no-results');
+        if (!hasVisibleItems && term !== '') {
+          if (!noResultsDiv) {
+            noResultsDiv = document.createElement('div');
+            noResultsDiv.className = 'no-results';
+            noResultsDiv.textContent = 'No results found';
+            this.dropdown.appendChild(noResultsDiv);
+          }
+          noResultsDiv.style.display = 'block';
+        } else if (noResultsDiv) {
+          noResultsDiv.style.display = 'none';
+        }
+      }
+      
+      selectItem(item) {
+        const id = item.dataset.id;
+        const name = item.dataset.name;
+        
+        this.searchInput.value = name;
+        this.hiddenInput.value = id;
+        this.hideDropdown();
+        
+        // Remove previous selection
+        this.originalItems.forEach(i => i.classList.remove('selected'));
+        // Add selection to current item
+        item.classList.add('selected');
+      }
+      
+      handleKeyboard(e) {
+        const visibleItems = this.originalItems.filter(item => 
+          item.style.display !== 'none'
+        );
+        
+        if (visibleItems.length === 0) return;
+        
+        const currentSelected = visibleItems.findIndex(item => 
+          item.classList.contains('selected')
+        );
+        
+        switch(e.key) {
+          case 'ArrowDown':
+            e.preventDefault();
+            const nextIndex = currentSelected < visibleItems.length - 1 ? 
+                             currentSelected + 1 : 0;
+            this.selectItem(visibleItems[nextIndex]);
+            break;
+            
+          case 'ArrowUp':
+            e.preventDefault();
+            const prevIndex = currentSelected > 0 ? 
+                             currentSelected - 1 : visibleItems.length - 1;
+            this.selectItem(visibleItems[prevIndex]);
+            break;
+            
+          case 'Enter':
+            e.preventDefault();
+            if (currentSelected >= 0) {
+              this.selectItem(visibleItems[currentSelected]);
+            } else if (visibleItems.length > 0) {
+              this.selectItem(visibleItems[0]);
+            }
+            break;
+            
+          case 'Escape':
+            this.hideDropdown();
+            this.searchInput.blur();
+            break;
+        }
+      }
+    }
+    
+    // Initialize searchable dropdowns when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      new SearchableDropdown('patientSearch', 'patientDropdown', 'selectedPatientId');
+      new SearchableDropdown('doctorSearch', 'doctorDropdown', 'selectedDoctorId');
+    });
+  </script>
+</body>
+</html>

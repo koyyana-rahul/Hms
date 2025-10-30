@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Appointments - MediCare+</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- Shared Fixed Navbar -->
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0"><i class="fas fa-calendar-check me-2"></i>My Appointments</h2>
+      <a class="btn btn-outline-secondary" href="/doctor-dashboard">
+        <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+      </a>
+    </div>
+
+    <!-- Today's Appointments -->
+    <div class="card mb-4">
+      <div class="card-header bg-light fw-semibold">
+        <i class="fas fa-sun me-1 text-warning"></i>Today's Appointments
+      </div>
+      <div class="card-body">
+        <div th:if="${#lists.isEmpty(todaysAppointments)}" class="text-muted">No appointments for today.</div>
+        <div th:each="a : ${todaysAppointments}" class="row align-items-center py-2 border-bottom">
+          <div class="col-md-2 fw-semibold" th:text="${a.appointmentTime}">09:00 AM</div>
+          <div class="col-md-3" th:text="${a.patient != null ? a.patient.name : 'N/A'}">Patient Name</div>
+          <div class="col-md-3 text-muted" th:text="${a.purpose}">Purpose</div>
+          <div class="col-md-2">
+            <span class="badge bg-success" th:if="${a.status == 'CONFIRMED'}" th:text="${a.status}">CONFIRMED</span>
+            <span class="badge bg-secondary" th:if="${a.status == 'SCHEDULED'}" th:text="${a.status}">SCHEDULED</span>
+            <span class="badge bg-warning text-dark" th:if="${a.status == 'PENDING'}" th:text="${a.status}">PENDING</span>
+            <span class="badge bg-danger" th:if="${a.status == 'CANCELLED'}" th:text="${a.status}">CANCELLED</span>
+          </div>
+          <div class="col-md-2 text-end">
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/doctor/appointments/{id}(id=${a.id})}">
+              <i class="fas fa-eye"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Appointments -->
+    <div class="card">
+      <div class="card-header bg-light fw-semibold">
+        <i class="fas fa-list me-1 text-primary"></i>All Appointments
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Patient</th>
+              <th>Purpose</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="a : ${appointments}">
+              <td th:text="${a.appointmentTime}">Sep 1, 2025 09:00 AM</td>
+              <td th:text="${a.patient != null ? a.patient.name : 'N/A'}">John Doe</td>
+              <td th:text="${a.purpose}">Checkup</td>
+              <td>
+                <span class="badge bg-success" th:if="${a.status == 'CONFIRMED'}" th:text="${a.status}"></span>
+                <span class="badge bg-secondary" th:if="${a.status == 'SCHEDULED'}" th:text="${a.status}"></span>
+                <span class="badge bg-warning text-dark" th:if="${a.status == 'PENDING'}" th:text="${a.status}"></span>
+                <span class="badge bg-danger" th:if="${a.status == 'CANCELLED'}" th:text="${a.status}"></span>
+                <span class="badge bg-info text-dark" th:if="${a.status == 'COMPLETED'}" th:text="${a.status}"></span>
+              </td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <a class="btn btn-outline-primary" th:href="@{/doctor/appointments/{id}(id=${a.id})}"><i class="fas fa-eye"></i></a>
+                  <!-- Accept (CONFIRMED) -->
+                  <form th:if="${a.status == 'PENDING' or a.status == 'SCHEDULED'}" th:action="@{/doctor/appointments/update-status}" method="post" class="d-inline">
+                    <input type="hidden" name="appointmentId" th:value="${a.id}" />
+                    <input type="hidden" name="status" value="CONFIRMED" />
+                    <button type="submit" class="btn btn-outline-success" title="Accept"><i class="fas fa-check"></i></button>
+                  </form>
+                  <!-- Reject (CANCELLED) -->
+                  <form th:if="${a.status == 'PENDING' or a.status == 'SCHEDULED'}" th:action="@{/doctor/appointments/update-status}" method="post" class="d-inline">
+                    <input type="hidden" name="appointmentId" th:value="${a.id}" />
+                    <input type="hidden" name="status" value="CANCELLED" />
+                    <button type="submit" class="btn btn-outline-danger" title="Reject"><i class="fas fa-times"></i></button>
+                  </form>
+                  <form th:action="@{/doctor/appointments/update-status}" method="post" class="d-inline">
+                    <input type="hidden" name="appointmentId" th:value="${a.id}" />
+                    <input type="hidden" name="status" value="COMPLETED" />
+                    <button type="submit" class="btn btn-outline-success"><i class="fas fa-check"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(appointments)}">
+              <td colspan="5" class="text-center text-muted">No appointments found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

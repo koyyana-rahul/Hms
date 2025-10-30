@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <title>Dashboard | MediCare+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      padding: 2rem 0;
+    }
+
+    .page-header {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #3b82f6;
+    }
+
+    .page-title {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-title i {
+      color: #3b82f6;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease;
+      border: 1px solid #f1f5f9;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .stat-card.patients::before {
+      background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+    }
+
+    .stat-card.doctors::before {
+      background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .stat-card.appointments::before {
+      background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+    }
+
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card.patients .stat-icon {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    }
+
+    .stat-card.doctors .stat-icon {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .stat-card.appointments .stat-icon {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+
+    .stat-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .actions-section {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .actions-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .action-btn {
+      background: white;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      color: #374151;
+    }
+
+    .action-btn.patients {
+      border-color: #3b82f6;
+      color: #3b82f6;
+    }
+
+    .action-btn.patients:hover {
+      background: #eff6ff;
+      color: #3b82f6;
+    }
+
+    .action-btn.doctors {
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .action-btn.doctors:hover {
+      background: #ecfdf5;
+      color: #10b981;
+    }
+
+    .action-btn.appointments {
+      border-color: #8b5cf6;
+      color: #8b5cf6;
+    }
+
+    .action-btn.appointments:hover {
+      background: #f3f4f6;
+      color: #8b5cf6;
+    }
+
+    .action-btn.records {
+      border-color: #f59e0b;
+      color: #f59e0b;
+    }
+
+    .action-btn.records:hover {
+      background: #fffbeb;
+      color: #f59e0b;
+    }
+
+    .alert {
+      border-radius: 12px;
+      border: none;
+      font-size: 0.875rem;
+      margin-bottom: 2rem;
+    }
+
+    .alert-danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border-left: 4px solid #dc2626;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 1rem 0;
+      }
+      
+      .page-header,
+      .actions-section {
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="container">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1 class="page-title">
+          <i class="fas fa-tachometer-alt"></i>
+          Healthcare Dashboard
+        </h1>
+      </div>
+
+      <!-- Error Alert -->
+      <div th:if="${error}" class="alert alert-danger">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}">Error message</span>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="stats-grid">
+        <div class="stat-card patients">
+          <div class="stat-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-title">Total Patients</div>
+          <p class="stat-number" th:text="${patientCount}">0</p>
+        </div>
+        
+        <div class="stat-card doctors">
+          <div class="stat-icon">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <div class="stat-title">Active Doctors</div>
+          <p class="stat-number" th:text="${doctorCount}">0</p>
+        </div>
+        
+        <div class="stat-card appointments">
+          <div class="stat-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <div class="stat-title">Appointments</div>
+          <p class="stat-number" th:text="${appointmentCount}">0</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="actions-section">
+        <h2 class="actions-title">Quick Actions</h2>
+        <div class="actions-grid">
+          <a th:href="@{/patients}" class="action-btn patients"
+             sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_DOCTOR', 'ROLE_RECEPTIONIST')">
+            <i class="fas fa-users"></i>
+            Manage Patients
+          </a>
+          
+          <a th:href="@{/doctors}" class="action-btn doctors"
+             sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_DEPARTMENT_MANAGER')">
+            <i class="fas fa-user-md"></i>
+            Manage Doctors
+          </a>
+          
+          <a th:href="@{/appointments}" class="action-btn appointments"
+             sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_DOCTOR', 'ROLE_RECEPTIONIST', 'ROLE_NURSE')">
+            <i class="fas fa-calendar-check"></i>
+            Appointments
+          </a>
+          
+          <a th:href="@{/records}" class="action-btn records"
+             sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_DOCTOR', 'ROLE_NURSE')">
+            <i class="fas fa-file-medical"></i>
+            Medical Records
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

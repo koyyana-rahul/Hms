@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medical Records | MediCare+</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+      padding-top: 80px;
+    }
+
+    .main-content {
+      padding: 2rem 0;
+    }
+
+    .page-header {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #f59e0b;
+    }
+
+    .page-title {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-title i {
+      color: #f59e0b;
+    }
+
+    .filter-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      background: #fafafa;
+    }
+
+    .form-control:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+      background: white;
+    }
+
+    .btn-clear {
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-clear:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      color: white;
+    }
+
+    .data-table {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .table {
+      margin: 0;
+    }
+
+    .table thead th {
+      background: #f8fafc;
+      border: none;
+      color: #374151;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 1rem;
+    }
+
+    .table tbody td {
+      padding: 1rem;
+      border-color: #f1f5f9;
+      color: #64748b;
+      vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .record-id {
+      font-weight: 600;
+      color: #f59e0b;
+    }
+
+    .patient-name {
+      font-weight: 500;
+      color: #1e293b;
+    }
+
+    .doctor-name {
+      font-weight: 500;
+      color: #10b981;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #64748b;
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+
+    .input-icon {
+      position: relative;
+    }
+
+    .input-icon i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 0.875rem;
+    }
+
+    .input-icon .form-control {
+      padding-left: 44px;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 1rem 0;
+      }
+      
+      .page-header,
+      .filter-card {
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .table-responsive {
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Admin Navbar -->
+  <div th:replace="~{fragments/admin-navbar :: admin-navbar}" sec:authorize="hasAuthority('ROLE_ADMIN')"></div>
+  <!-- Regular Navbar for non-admin users -->
+  <div th:replace="~{fragments/navbar :: navbar}" sec:authorize="!hasAuthority('ROLE_ADMIN')"></div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="container">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1 class="page-title">
+          <i class="fas fa-file-medical"></i>
+          Medical Records Management
+        </h1>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="filter-card">
+        <h3 class="mb-4" style="color: #374151; font-weight: 600;">Filter Records</h3>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Patient Name</label>
+            <div class="input-icon">
+              <i class="fas fa-user"></i>
+              <input type="text" id="patientFilter" class="form-control" placeholder="Search by patient name">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Doctor Name</label>
+            <div class="input-icon">
+              <i class="fas fa-user-md"></i>
+              <input type="text" id="doctorFilter" class="form-control" placeholder="Search by doctor name">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Appointment Date</label>
+            <div class="input-icon">
+              <i class="fas fa-calendar"></i>
+              <input type="date" id="dateFilter" class="form-control">
+            </div>
+          </div>
+          <div class="col-12 mt-4">
+            <button class="btn-clear" id="clearFilters">
+              <i class="fas fa-times"></i>
+              Clear Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Records Table -->
+      <div class="data-table">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>S.No.</th>
+                <th>Patient Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Condition</th>
+                <th>Doctor</th>
+                <th>Appointment Time</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTable">
+              <tr th:each="record, iterStat : ${records}" th:if="${not #lists.isEmpty(records)}">
+                <td class="record-id" th:text="${iterStat.index + 1}">1</td>
+                <td class="patient-name" th:text="${record.patientName}">John Doe</td>
+                <td th:text="${record.email}">john@example.com</td>
+                <td th:text="${record.phone}">+1 234 567 8900</td>
+                <td th:text="${record.disease ?: 'N/A'}">Flu</td>
+                <td class="doctor-name" th:text="${record.doctorName}">Dr. Smith</td>
+                <td th:text="${#temporals.format(record.appointmentTime, 'yyyy-MM-dd HH:mm')}">2024-01-15 10:30</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <!-- Empty State -->
+          <div th:if="${#lists.isEmpty(records)}" class="empty-state">
+            <i class="fas fa-file-medical"></i>
+            <h4>No Medical Records Found</h4>
+            <p>No medical records are available at this time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const patientFilter = document.getElementById('patientFilter');
+      const doctorFilter = document.getElementById('doctorFilter');
+      const dateFilter    = document.getElementById('dateFilter');
+      const tableBody     = document.getElementById('recordsTable');
+      const rows          = tableBody.getElementsByTagName('tr');
+
+      const applyFilters = () => {
+        const patientText = patientFilter.value.trim().toLowerCase();
+        const doctorText  = doctorFilter.value.trim().toLowerCase();
+        const dateText    = dateFilter.value;
+
+        for (let row of rows) {
+          const cells = row.getElementsByTagName('td');
+          if (!cells.length) continue;
+
+          const patientName     = cells[1].textContent.toLowerCase();
+          const doctorName      = cells[5].textContent.toLowerCase();
+          const appointmentDate = cells[6].textContent.substr(0, 10);
+
+          const patientMatch = patientName.includes(patientText);
+          const doctorMatch  = doctorName.includes(doctorText);
+          const dateMatch    = !dateText || appointmentDate === dateText;
+
+          row.style.display = patientMatch && doctorMatch && dateMatch ? '' : 'none';
+        }
+      };
+
+      // Apply filters on input
+      patientFilter.addEventListener('input', applyFilters);
+      doctorFilter.addEventListener('input', applyFilters);
+      dateFilter.addEventListener('change', applyFilters);
+
+      // Clear filters on button click
+      document.getElementById('clearFilters').addEventListener('click', () => {
+        patientFilter.value = '';
+        doctorFilter.value = '';
+        dateFilter.value = '';
+        applyFilters(); // reset all rows
+      });
+    });
+  </script>
+</body>
+</html>

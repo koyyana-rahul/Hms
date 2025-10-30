@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - MediCare+</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .dashboard-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin: 0 auto 20px;
+        }
+        .schedule-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .history-icon { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .profile-icon { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .btn-custom {
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+        }
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .recent-appointments {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .appointment-item {
+            border-left: 4px solid #667eea;
+            background: #f8f9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Include Navbar -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <div class="container-fluid py-4">
+        <!-- Success Message -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${successMessage}">Success message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Welcome Section -->
+        <div class="welcome-section" th:if="${patient}">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2">
+                        <i class="fas fa-user-circle me-3"></i>
+                        Welcome back, <span th:text="${patient.name}">Patient Name</span>!
+                    </h2>
+                    <p class="mb-0 opacity-75">Manage your healthcare appointments and view your medical history</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <i class="fas fa-calendar-check fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row g-4 mb-4">
+            <!-- Schedule Appointment -->
+            <div class="col-md-4">
+                <div class="card dashboard-card text-center">
+                    <div class="card-body p-4">
+                        <div class="card-icon schedule-icon">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                        <h5 class="card-title mb-3">Schedule Appointment</h5>
+                        <p class="card-text text-muted mb-4">Book a new appointment with our doctors</p>
+                        <button type="button" class="btn btn-primary-custom btn-custom" onclick="scrollToBookingForm()">
+                            <i class="fas fa-plus me-2"></i>Book Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointment History -->
+            <div class="col-md-4">
+                <div class="card dashboard-card text-center">
+                    <div class="card-body p-4">
+                        <div class="card-icon history-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <h5 class="card-title mb-3">Appointment History</h5>
+                        <p class="card-text text-muted mb-4">View your past and upcoming appointments</p>
+                        <button type="button" class="btn btn-primary-custom btn-custom" onclick="scrollToAppointmentHistory()">
+                            <i class="fas fa-list me-2"></i>View History
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile -->
+            <div class="col-md-4">
+                <div class="card dashboard-card text-center">
+                    <div class="card-body p-4">
+                        <div class="card-icon profile-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <h5 class="card-title mb-3">My Profile</h5>
+                        <p class="card-text text-muted mb-4">Update your personal information</p>
+                        <a href="/appointments/patient/profile" class="btn btn-primary-custom btn-custom">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule New Appointment Form -->
+        <div class="row mb-4" id="booking-form-section">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-plus me-2 text-primary"></i>
+                            Schedule New Appointment
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/appointments/patient}" method="post" th:object="${appointment}">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        <i class="fas fa-user-md me-2"></i>Select Doctor
+                                    </label>
+                                    <select class="form-select" th:field="*{doctor.id}" required>
+                                        <option value="">Choose a doctor...</option>
+                                        <option th:each="doctor : ${doctors}" th:value="${doctor.id}" 
+                                                th:text="${doctor.name + ' - ' + doctor.specialization}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar me-2"></i>Appointment Date & Time
+                                    </label>
+                                    <input type="datetime-local" class="form-control" th:field="*{appointmentTime}" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">
+                                        <i class="fas fa-sticky-note me-2"></i>Reason for Visit (Optional)
+                                    </label>
+                                    <textarea class="form-control" th:field="*{notes}" rows="3" 
+                                              placeholder="Please describe your symptoms or reason for the appointment..."></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary-custom btn-custom">
+                                        <i class="fas fa-calendar-check me-2"></i>Book Appointment
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-secondary btn-custom ms-2">
+                                        <i class="fas fa-undo me-2"></i>Clear Form
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Appointments -->
+        <div class="row" id="appointment-history-section">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clock me-2 text-primary"></i>
+                            Recent Appointments
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="recent-appointments" th:if="${appointments != null and !appointments.empty}">
+                            <div class="appointment-item" th:each="appointment : ${appointments}">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3">
+                                        <strong th:text="${appointment.doctor.name}">Dr. Smith</strong>
+                                        <br>
+                                        <small class="text-muted" th:text="${appointment.doctor.specialization}">Cardiology</small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <i class="fas fa-calendar me-2"></i>
+                                        <span th:text="${#temporals.format(appointment.appointmentTime, 'MMM dd, yyyy')}">Jan 15, 2024</span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <i class="fas fa-clock me-2"></i>
+                                        <span th:text="${#temporals.format(appointment.appointmentTime, 'hh:mm a')}">10:30 AM</span>
+                                    </div>
+                                    <div class="col-md-3 text-end">
+                                        <span class="badge bg-success" th:if="${appointment.appointmentTime.isBefore(T(java.time.LocalDateTime).now())}">
+                                            Completed
+                                        </span>
+                                        <span class="badge bg-primary" th:unless="${appointment.appointmentTime.isBefore(T(java.time.LocalDateTime).now())}">
+                                            Upcoming
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="row mt-2" th:if="${appointment.notes}">
+                                    <div class="col-12">
+                                        <small class="text-muted">
+                                            <i class="fas fa-sticky-note me-2"></i>
+                                            <span th:text="${appointment.notes}">Appointment notes</span>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${appointments == null or appointments.empty}" class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No appointments found</h5>
+                            <p class="text-muted">Schedule your first appointment to get started</p>
+                            <a href="/appointments/patient" class="btn btn-primary-custom btn-custom">
+                                <i class="fas fa-plus me-2"></i>Schedule Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function scrollToBookingForm() {
+            document.getElementById('booking-form-section').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+        
+        function scrollToAppointmentHistory() {
+            document.getElementById('appointment-history-section').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    </script>
+</body>
+</html>

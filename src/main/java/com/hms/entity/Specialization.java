@@ -1,0 +1,20 @@
+package com.hms.entity;
+
+public enum Specialization {
+    CARDIOLOGY,
+    DERMATOLOGY,
+    NEUROLOGY,
+    ORTHOPEDICS,
+    PEDIATRICS,
+    RADIOLOGY,
+    GENERAL_SURGERY,
+    GYNECOLOGY,
+    ONCOLOGY,
+    UROLOGY,
+    OPHTHALMOLOGY,
+    ENT,
+    PSYCHIATRY,
+    ANESTHESIOLOGY,
+    PATHOLOGY
+}
+

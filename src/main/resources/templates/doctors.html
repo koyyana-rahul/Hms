@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctors | MediCare+</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #10b981;
+        }
+
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            color: #10b981;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            background: #fafafa;
+        }
+
+        .form-control:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            background: white;
+        }
+
+        .btn-add {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            border: 1px solid #f1f5f9;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .doctor-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-specialization {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .doctor-id {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem 0;
+            }
+            
+            .page-header,
+            .form-card {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .doctors-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Admin Navbar -->
+    <div th:replace="~{fragments/admin-navbar :: admin-navbar}" sec:authorize="hasAuthority('ROLE_ADMIN')"></div>
+    <!-- Regular Navbar for non-admin users -->
+    <div th:replace="~{fragments/navbar :: navbar}" sec:authorize="!hasAuthority('ROLE_ADMIN')"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-user-md"></i>
+                    Doctor Management
+                </h1>
+            </div>
+
+            <!-- Add Doctor Form -->
+            <div class="form-card">
+                <h3 class="mb-4" style="color: #374151; font-weight: 600;">Add New Doctor</h3>
+                <form th:action="@{/doctors}" method="post" th:object="${doctor}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Doctor Name</label>
+                            <input type="text" th:field="*{name}" placeholder="Enter doctor's full name" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('name')}" class="text-danger" th:errors="*{name}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Specialization</label>
+                            <select th:field="*{specialization}" class="form-control" required>
+                                <option value="" disabled selected>Select your specialization</option>
+                                <option th:each="spec : ${specializations}" th:value="${spec}" th:text="${#strings.replace(spec.name(), '_', ' ')}"></option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('specialization')}" class="text-danger" th:errors="*{specialization}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" th:field="*{email}" placeholder="Enter doctor's email" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('email')}" class="text-danger" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" th:field="*{phone}" placeholder="Enter doctor's phone (10 digits)" class="form-control" required pattern="\d{10}">
+                            <div th:if="${#fields.hasErrors('phone')}" class="text-danger" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn-add">
+                                <i class="fas fa-plus"></i>
+                                Add Doctor
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Doctors Grid -->
+            <div th:if="${not #lists.isEmpty(doctors)}" class="doctors-grid">
+                <div th:each="doc : ${doctors}" class="doctor-card">
+                    <div class="doctor-avatar">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <div class="doctor-name" th:text="${doc.name}">Dr. John Smith</div>
+                    <div class="doctor-specialization" th:text="${doc.specialization}">Cardiology</div>
+                    <div class="doctor-id">ID: <span th:text="${doc.id}">001</span></div>
+                    <div class="mt-3">
+                        <a th:href="@{'/doctors/delete/' + ${doc.id}}" class="btn-delete">
+                            <i class="fas fa-trash"></i>
+                            Remove
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(doctors)}" class="empty-state">
+                <i class="fas fa-user-md"></i>
+                <h4>No Doctors Found</h4>
+                <p>Start by adding your first doctor using the form above.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
